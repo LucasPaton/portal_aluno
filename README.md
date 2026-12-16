@@ -1,6 +1,6 @@
 # Portal do Aluno
 
-Este é um sistema Web (PHP + MySQL + MVC) de gerenciamento acadêmico que passou por um **upgrade visual e de funcionalidades** para atingir um padrão profissional premium. O sistema lida com diferentes níveis de acesso (Admin, Professor e Aluno), além de integrar com a API do Gemini para Tutoria com IA e Análise Preditiva de Retenção.
+Este é um sistema Web (PHP + MySQL + MVC) de gerenciamento acadêmico que passou por um **upgrade visual e de funcionalidades** para atingir um padrão profissional premium. O sistema lida com diferentes níveis de acesso (Admin, Professor e Aluno), além de integrar com a API do Gemini para tutoria com IA ao aluno e análise de questionários com recomendações ao professor. Também alerta quando o aluno está em risco de reprovação por falta (75% do limite) e mantém uma política de retenção de dados por 10 anos.
 
 ## 🚀 Novidades do Upgrade
 
@@ -18,7 +18,7 @@ Este é um sistema Web (PHP + MySQL + MVC) de gerenciamento acadêmico que passo
 ## 🛠️ Tecnologias Utilizadas
 
 - **Backend:** PHP 8+ (Orientação a Objetos básica, Padrão MVC manual)
-- **Banco de Dados:** MySQL (via PDO)
+- **Banco de Dados:** MySQL (via MySQLi, com prepared statements)
 - **Frontend:** HTML5, CSS3 Nativo (Variáveis CSS, Flexbox, CSS Grid), JavaScript Vanilla
 - **APIs Externas:** Google Gemini AI (Geração de texto para Tutor e Análises), ViaCEP (Busca de endereços), Chart.js (Gráficos)
 
@@ -29,7 +29,7 @@ O sistema é construído sob um padrão **MVC Simplificado (Front Controller)**:
 - `/assets/`: Scripts JS globais, estilos CSS e eventuais imagens.
 - `/controller/`: Contém o `controlador.php` central (que roteia as ações via GET/POST da variável `operacao`), além de scripts de validação de acesso.
 - `/model/`: Funções de interação com o banco de dados e regras de negócio para cada entidade (Usuários, Turmas, Materiais, Serviços, etc).
-- `/persistencia/`: Arquivos `.sql` para criação/upgrade do esquema e arquivo de conexão `persistencia.php` (PDO).
+- `/persistencia/`: Arquivos `.sql` para criação/upgrade do esquema e arquivo de conexão `persistencia.php` (MySQLi).
 - `/view/`: Interfaces do usuário separadas por perfil (`/admin`, `/professor`, `/aluno`). Inclui o arquivo `/view/_layout.php` que monta as estruturas de topo e lateral da página.
 - `config.php`: Arquivo central de configurações do ambiente (chaves de API, banco). *Requerido, criado a partir de config.example.php*.
 
