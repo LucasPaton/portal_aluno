@@ -33,16 +33,40 @@ O sistema é construído sob um padrão **MVC Simplificado (Front Controller)**:
 - `/view/`: Interfaces do usuário separadas por perfil (`/admin`, `/professor`, `/aluno`). Inclui o arquivo `/view/_layout.php` que monta as estruturas de topo e lateral da página.
 - `config.php`: Arquivo central de configurações do ambiente (chaves de API, banco). *Requerido, criado a partir de config.example.php*.
 
-## ⚙️ Instalação e Configuração
+## ⚙️ Como rodar
 
-1. **Requisitos:** Servidor local rodando PHP (ex: XAMPP, Laragon, WAMP) e MySQL.
-2. **Banco de Dados:** 
-   - Crie o banco `PortalAlunoBD` em seu gerenciador (phpMyAdmin).
-   - Importe os arquivos da pasta `/persistencia/` em ordem (o banco original primeiro, se aplicável, e depois o script `upgrade.sql`).
-3. **Configuração Ambiental:**
-   - Renomeie (ou copie) `config.example.php` para `config.php`.
-   - Adicione suas credenciais do Banco de Dados e, principalmente, sua `GEMINI_API_KEY`.
-4. **Hospedagem:** Coloque a pasta do projeto dentro de `htdocs` (se usando XAMPP) ou no diretório público do seu servidor web. Acesse via navegador em `http://localhost/portal_aluno`.
+### Com Docker (recomendado)
+
+```bash
+cp .env.example .env          # opcional: ajuste senhas, porta ou GEMINI_API_KEY
+docker compose up -d --build --wait
+```
+
+Acesse `http://localhost:8080`. O banco é criado a partir de `persistencia/` na ordem
+`banco.sql` → `migracao.sql` → `upgrade.sql` → `demo.sql` (dados fictícios de demonstração).
+O `correcao.sql` serve só para reparar instalações antigas e não entra numa instalação nova.
+
+Usuários de demonstração (senha `demo123` para todos):
+
+| Perfil | E-mail |
+|---|---|
+| Admin | `admin@demo.local` |
+| Professor | `professor@demo.local` |
+| Aluno (perto do limite de faltas) | `aluno@demo.local` |
+
+Para recriar o banco do zero: `docker compose down -v && docker compose up -d --build --wait`.
+Teste de fumaça (o mesmo do CI): `bash scripts/smoke.sh`.
+
+### IA opcional
+
+Defina `GEMINI_API_KEY` no `.env`. Sem a chave, o sistema roda em **modo sem IA**: a análise
+de desempenho, a rotina de estudos e a recomendação ao professor são geradas por regras simples,
+e a interface indica isso. A chave fica só no servidor, nunca é enviada ao navegador.
+
+### Sem Docker (XAMPP/Laragon)
+
+Importe os `.sql` de `persistencia/` na ordem acima e, se o banco não for o padrão do XAMPP
+(localhost, root sem senha), defina `DB_HOST`, `DB_USER`, `DB_PASS` e `DB_NAME` no ambiente do servidor.
 
 ## 👨‍💻 Autor
 
