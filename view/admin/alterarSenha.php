@@ -19,7 +19,7 @@ $erro = filter_input(INPUT_GET, 'erro', FILTER_SANITIZE_SPECIAL_CHARS);
             <div class="alert alert-danger" style="margin-bottom:1.5rem;"><?= htmlspecialchars($erro) ?></div>
         <?php endif; ?>
 
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="alterarSenha">
             
             <div class="form-group">

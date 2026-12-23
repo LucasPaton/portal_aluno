@@ -103,7 +103,7 @@ include '../_layout.php';
       <button onclick="document.getElementById('modalNovaTurma').style.display='none'" class="btn btn-outline btn-sm">✕</button>
     </div>
 
-    <form method="post" action="../../controller/controlador.php">
+    <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
       <input type="hidden" name="operacao" value="criarTurma">
 
       <div class="form-row">

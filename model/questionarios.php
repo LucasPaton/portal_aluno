@@ -75,7 +75,7 @@ function adicionarQuestao($idQuestionario, $enunciado, $tipo, $pontos, $alternat
 function listarQuestoesQuestionario($idQuestionario, $embaralhar = false) {
     $order = $embaralhar ? "RAND()" : "q.ordemExibicao, q.idQuestao";
     $res = consultarSQL(
-        "SELECT * FROM Questoes WHERE idQuestionario = ? ORDER BY $order",
+        "SELECT * FROM Questoes q WHERE q.idQuestionario = ? ORDER BY $order",
         "i", [$idQuestionario]
     );
     $questoes = obterTodos($res);
@@ -233,8 +233,9 @@ function estatisticasQuestionario($idQuestionario) {
 // ============================================================
 
 function gerarQuestionarioComIA($tema, $quantidade, $nivelDificuldade, $idQuestionario) {
-    $apiKey = GEMINI_API_KEY;
-    $url = GEMINI_API_URL . "?key=$apiKey";
+    if (!iaAtiva()) {
+        return "Modo sem IA: defina GEMINI_API_KEY para gerar questões automaticamente. As questões manuais continuam disponíveis.";
+    }
 
     $prompt = "Você é um professor especialista. Crie $quantidade questões de múltipla escolha sobre o tema: '$tema'.
     Nível de dificuldade: $nivelDificuldade.
@@ -255,23 +256,9 @@ function gerarQuestionarioComIA($tema, $quantidade, $nivelDificuldade, $idQuesti
       ]
     }";
 
-    $payload = json_encode([
-        'contents' => [['parts' => [['text' => $prompt]]]]
-    ]);
+    $textoIA = chamarGemini($prompt);
 
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-    $resposta = curl_exec($ch);
-    curl_close($ch);
-
-    if (!$resposta) return "Erro ao conectar com a IA.";
-
-    $dados = json_decode($resposta, true);
-    $textoIA = $dados['candidates'][0]['content']['parts'][0]['text'] ?? '';
+    if ($textoIA === null) return "Erro ao conectar com a IA.";
 
     // Extrair JSON da resposta
     preg_match('/\{.*\}/s', $textoIA, $matches);
@@ -316,28 +303,25 @@ function analisarERecomendarAoProfessor($idQuestionario) {
 
     $enunciados = array_map(fn($q) => "- {$q['enunciado']} ({$q['porcentagemAcerto']}% de acerto)", $topicosProblema);
 
-    $apiKey = GEMINI_API_KEY;
-    $url = GEMINI_API_URL . "?key=$apiKey";
-
     $prompt = "Você é um assistente pedagógico. Analise os seguintes tópicos onde os alunos tiveram dificuldade no questionário '{$quiz['titulo']}':
     " . implode("\n", $enunciados) . "
     Média da turma: {$stats['mediaGeral']}/10 ({$stats['totalAlunos']} alunos responderam).
     
     Em até 200 palavras, sugira ao professor: quais conteúdos reforçar, como abordar novamente esses tópicos e se deve criar um novo questionário focado nessas dificuldades.";
 
-    $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]]]);
+    $texto = chamarGemini($prompt);
 
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-    $resposta = curl_exec($ch);
-    curl_close($ch);
+    if ($texto !== null) return $texto;
 
-    $dados = json_decode($resposta, true);
-    return $dados['candidates'][0]['content']['parts'][0]['text'] ?? "Não foi possível gerar análise.";
+    // Modo sem IA: recomendação por regras a partir das mesmas estatísticas
+    return avisoSemIA()
+        . "Tópicos com menos de 50% de acerto:\n" . implode("\n", $enunciados) . "\n\n"
+        . "Sugestões:\n"
+        . "- Retome esses conteúdos em aula com exemplos resolvidos passo a passo.\n"
+        . "- Aplique um questionário curto só com esses tópicos para medir a evolução.\n"
+        . ($stats['mediaGeral'] < 6
+            ? "- A média da turma ({$stats['mediaGeral']}/10) está abaixo de 6: considere indicar a monitoria."
+            : "- A média da turma ({$stats['mediaGeral']}/10) é adequada; o reforço pode ser pontual.");
 }
 
 // ------------------------------------------------------------
@@ -351,9 +335,6 @@ function analisarDesempenhoAluno($idAluno, $idTurma) {
     $aluno  = buscarUsuarioPorId($idAluno) ?? [];
     $turma  = buscarTurmaPorId($idTurma) ?? [];
 
-    $apiKey = GEMINI_API_KEY;
-    $url = GEMINI_API_URL . "?key=$apiKey";
-
     $notasTexto = implode(', ', array_map(fn($n) => "{$n['descricao']}: {$n['nota']}/{$n['notaMaxima']}", $notas));
 
     $prompt = "Você é um tutor virtual. Analise o desempenho do aluno '{$aluno['nome']}' na disciplina '{$turma['nomeDisciplina']}':
@@ -364,19 +345,8 @@ function analisarDesempenhoAluno($idAluno, $idTurma) {
     
     Em até 200 palavras: analise o desempenho, aponte pontos de atenção e sugira uma rotina de estudos específica para melhorar.";
 
-    $payload = json_encode(['contents' => [['parts' => [['text' => $prompt]]]]]);
+    $analise = chamarGemini($prompt) ?? analiseDesempenhoPorRegras($media, $freq, $notas);
 
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-    $resposta = curl_exec($ch);
-    curl_close($ch);
-
-    $dados = json_decode($resposta, true);
-    $analise = $dados['candidates'][0]['content']['parts'][0]['text'] ?? "Não foi possível gerar análise.";
 
     // Salvar no log de IA
     executarSQL(
@@ -385,4 +355,34 @@ function analisarDesempenhoAluno($idAluno, $idTurma) {
     );
 
     return $analise;
+}
+
+// ------------------------------------------------------------
+// Modo sem IA: análise do aluno por regras simples
+// ------------------------------------------------------------
+function analiseDesempenhoPorRegras($media, $freq, $notas) {
+    $linhas = [];
+    if (empty($notas)) {
+        $linhas[] = "Ainda não há notas lançadas nesta disciplina.";
+    } elseif ($media >= 7) {
+        $linhas[] = "Média $media/10: bom desempenho, mantenha o ritmo de estudos.";
+    } elseif ($media >= 5) {
+        $linhas[] = "Média $media/10: atenção. Revise os conteúdos das avaliações com nota mais baixa.";
+    } else {
+        $linhas[] = "Média $media/10: situação crítica. Procure o professor e a monitoria.";
+    }
+
+    $limite = (int)$freq['limiteFaltas'];
+    $faltas = (int)$freq['totalFaltas'];
+    if ($limite > 0 && $faltas > $limite) {
+        $linhas[] = "Faltas: $faltas de $limite permitidas. Limite ultrapassado, procure a coordenação.";
+    } elseif ($freq['emRisco'] && $limite > 0) {
+        $linhas[] = "Faltas: $faltas de $limite permitidas (" . round($faltas / $limite * 100) . "% do limite). Alerta: evite novas faltas.";
+    } else {
+        $linhas[] = "Faltas: $faltas" . ($limite > 0 ? " de $limite permitidas" : "") . ". Frequência dentro do esperado.";
+    }
+
+    $linhas[] = "Rotina sugerida: " . ($media < 7 ? "1 hora por dia" : "30 minutos por dia")
+              . " revisando esta disciplina, com exercícios no fim de cada sessão.";
+    return avisoSemIA() . implode("\n", $linhas);
 }

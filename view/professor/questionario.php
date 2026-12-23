@@ -24,7 +24,7 @@ include '../_layout.php';
         <a href="questionarios.php?idTurma=<?= $idTurma ?>" class="btn btn-outline btn-sm">← Voltar</a>
     </div>
     <div class="card-body">
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="criarQuestionario">
             <input type="hidden" name="idTurma" value="<?= $idTurma ?>">
             <div class="form-group">
@@ -96,7 +96,8 @@ include '../_layout.php';
 <div class="card mb-4">
     <div class="card-header"><span class="card-title">🤖 Gerar Questões com IA (Google Gemini)</span></div>
     <div class="card-body">
-        <form method="post" action="../../controller/controlador.php">
+        <?php if (!iaAtiva()): ?><p class="text-muted mb-3"><strong>Modo sem IA:</strong> a geração automática exige GEMINI_API_KEY. Use a adição manual de questões abaixo.</p><?php endif; ?>
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="gerarIAQuestionario">
             <input type="hidden" name="idQuestionario" value="<?= $idQuiz ?>">
             <div class="form-row">
@@ -126,7 +127,7 @@ include '../_layout.php';
 <div class="card mb-4">
     <div class="card-header"><span class="card-title">✏️ Adicionar Questão Manual</span></div>
     <div class="card-body">
-        <form method="post" action="../../controller/controlador.php" id="formQuestao">
+        <form method="post" action="../../controller/controlador.php" id="formQuestao"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="adicionarQuestao">
             <input type="hidden" name="idQuestionario" value="<?= $idQuiz ?>">
             <div class="form-group">
@@ -170,7 +171,7 @@ include '../_layout.php';
     <div class="card-header">
         <span class="card-title">❓ Questões (<?= count($questoes) ?>)</span>
         <?php if (!$quiz['publicado'] && count($questoes) > 0): ?>
-            <a href="../../controller/controlador.php?operacao=publicarQuestionario&id=<?= $idQuiz ?>&idTurma=<?= $idTurma ?>"
+            <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=publicarQuestionario&id=<?= $idQuiz ?>&idTurma=<?= $idTurma ?>"
                class="btn btn-success btn-sm"
                onclick="return confirm('Publicar este questionário para os alunos?')">✅ Publicar agora</a>
         <?php endif; ?>

@@ -62,7 +62,7 @@ include '../_layout.php';
                 <a href="inativos.php" class="btn btn-outline">✕ Limpar</a>
             <?php endif; ?>
             <?php if ($stats['expirados'] > 0): ?>
-                <a href="../../controller/controlador.php?operacao=purgarExpirados"
+                <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=purgarExpirados"
                    class="btn btn-danger"
                    onclick="return confirm('Purgar dados pessoais de <?= $stats['expirados'] ?> registro(s) expirado(s)? Esta ação é irreversível.')">
                     🗑️ Purgar <?= $stats['expirados'] ?> expirado(s)
@@ -140,7 +140,7 @@ include '../_layout.php';
                         <td><span class="badge badge-<?= $badgeClass ?>"><?= $badgeLabel ?></span></td>
                         <td>
                             <a href="snapshotUsuario.php?id=<?= $u['idUsuario'] ?>" class="btn btn-sm btn-outline">📋 Histórico</a>
-                            <a href="../../controller/controlador.php?operacao=reativarUsuario&id=<?= $u['idUsuario'] ?>"
+                            <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=reativarUsuario&id=<?= $u['idUsuario'] ?>"
                                class="btn btn-sm btn-success"
                                onclick="return confirm('Reativar este usuário?')">↩ Reativar</a>
                         </td>

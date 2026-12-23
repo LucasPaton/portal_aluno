@@ -29,7 +29,7 @@ include '../_layout.php';
                 <option value="">Selecione uma turma</option>
                 <?php foreach ($turmas as $t): ?>
                     <option value="<?= $t['idTurma'] ?>" <?= $idTurma == $t['idTurma'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= $t['codigo'] ?>
+                        <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= htmlspecialchars($t['codigo']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -44,7 +44,7 @@ include '../_layout.php';
     <div class="card">
         <div class="card-header"><span class="card-title">➕ Registrar Nova Aula</span></div>
         <div class="card-body">
-            <form method="post" action="../../controller/controlador.php">
+            <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
                 <input type="hidden" name="operacao" value="registrarAula">
                 <input type="hidden" name="idTurma"  value="<?= $idTurma ?>">
                 <div class="form-row">
@@ -77,7 +77,7 @@ include '../_layout.php';
             <?php if (empty($aulas)): ?>
                 <p class="text-muted">Nenhuma aula registrada ainda. Registre uma aula ao lado.</p>
             <?php else: ?>
-            <form method="post" action="../../controller/controlador.php">
+            <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
                 <input type="hidden" name="operacao" value="registrarFrequencias">
                 <input type="hidden" name="idTurma"  value="<?= $idTurma ?>">
                 <div class="form-group">

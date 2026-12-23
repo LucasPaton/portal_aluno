@@ -184,7 +184,7 @@ include '../_layout.php';
               ⬆️ Promover
             </button>
             <?php endif; ?>
-            <a href="../../controller/controlador.php?operacao=removerMatricula&idMatricula=<?=$a['idMatricula']?>&idTurma=<?=$idTurma?>"
+            <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=removerMatricula&idMatricula=<?=$a['idMatricula']?>&idTurma=<?=$idTurma?>"
                class="btn btn-sm btn-danger"
                onclick="return confirm('Remover matrícula de <?=htmlspecialchars(addslashes($a['nome']))?>?')">🗑</a>
           </td>
@@ -207,7 +207,7 @@ include '../_layout.php';
     <?php if(empty($disponiveis)): ?>
       <p class="text-muted">Todos os alunos ativos já estão matriculados nesta turma.</p>
     <?php else: ?>
-    <form method="post" action="../../controller/controlador.php">
+    <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
       <input type="hidden" name="operacao" value="matricularAluno">
       <input type="hidden" name="idTurma"  value="<?=$idTurma?>">
       <div class="form-group">
@@ -217,7 +217,7 @@ include '../_layout.php';
         <div id="listaAlunos" style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm);">
           <?php foreach($disponiveis as $al): ?>
           <label style="display:flex;align-items:center;gap:.75rem;padding:.625rem .875rem;cursor:pointer;border-bottom:1px solid var(--border);"
-                 class="item-aluno" data-nome="<?=strtolower($al['nome'])?>" data-mat="<?=strtolower($al['matricula'])?>">
+                 class="item-aluno" data-nome="<?=htmlspecialchars(strtolower($al['nome']))?>" data-mat="<?=htmlspecialchars(strtolower($al['matricula']))?>">
             <input type="radio" name="idAluno" value="<?=$al['idUsuario']?>" required style="accent-color:var(--primary);">
             <span>
               <strong><?=htmlspecialchars($al['nome'])?></strong><br>
@@ -244,7 +244,7 @@ include '../_layout.php';
       <button onclick="document.getElementById('modalPromover').style.display='none'" class="btn btn-outline btn-sm">✕</button>
     </div>
     <p class="text-muted mb-3">Aluno: <strong id="nomePromover"></strong></p>
-    <form method="post" action="../../controller/controlador.php">
+    <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
       <input type="hidden" name="operacao"      value="promoverAluno">
       <input type="hidden" name="idAluno"       id="idAlunoPromover">
       <input type="hidden" name="idTurmaAtual"  value="<?=$idTurma?>">

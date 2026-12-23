@@ -19,7 +19,7 @@ include '../_layout.php';
         <a href="turmaDetalhe.php?id=<?= $idTurma ?>" class="btn btn-outline btn-sm">← Voltar</a>
     </div>
     <div class="card-body">
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="criarTrabalho">
             <input type="hidden" name="idTurma" value="<?= $idTurma ?>">
             <div class="form-group">

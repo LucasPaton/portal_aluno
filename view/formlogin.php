@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) session_start();
+require_once '../controller/csrf.php';
 $msg  = filter_input(INPUT_GET, 'msg', FILTER_SANITIZE_SPECIAL_CHARS);
 $erro = filter_input(INPUT_GET, 'erro', FILTER_SANITIZE_SPECIAL_CHARS);
 ?>
@@ -129,7 +129,7 @@ $erro = filter_input(INPUT_GET, 'erro', FILTER_SANITIZE_SPECIAL_CHARS);
             <div class="alert alert-danger" style="border-radius:12px;"><?= $erro ?></div>
         <?php endif; ?>
 
-        <form action="../controller/controlador.php" method="POST">
+        <form action="../controller/controlador.php" method="POST"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="login">
             
             <div class="input-icon-wrapper">

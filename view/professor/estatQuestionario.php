@@ -158,6 +158,7 @@ include '../_layout.php';
     </div>
     <div class="card-body">
         <p class="text-muted mb-3">Clique para que a IA analise os resultados e sugira como reforçar os conteúdos com maior dificuldade.</p>
+        <?php if (!iaAtiva()): ?><p class="text-muted mb-3"><strong>Modo sem IA:</strong> sem GEMINI_API_KEY configurada, a recomendação é gerada por regras simples a partir das estatísticas.</p><?php endif; ?>
         <button class="btn btn-info" id="btnIA" onclick="analisarIA()">🤖 Gerar Análise com IA</button>
         <div id="iaResultado" class="ia-box mt-4" style="display:none;">
             <h4>🤖 Recomendação Pedagógica</h4>

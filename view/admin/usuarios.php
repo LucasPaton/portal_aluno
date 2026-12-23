@@ -86,7 +86,7 @@ include '../_layout.php';
                             <a href="arquivarUsuario.php?id=<?= $u['idUsuario'] ?>"
                                class="btn btn-sm btn-warning" title="Arquivar (retenção 10 anos)">🗃️</a>
                             <?php else: ?>
-                            <a href="../../controller/controlador.php?operacao=desativarUsuario&id=<?= $u['idUsuario'] ?>&tipo=<?= $tipo ?>"
+                            <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=desativarUsuario&id=<?= $u['idUsuario'] ?>&tipo=<?= $tipo ?>"
                                class="btn btn-sm btn-danger"
                                onclick="return confirm('Desativar este usuário?')">🗑</a>
                             <?php endif; ?>

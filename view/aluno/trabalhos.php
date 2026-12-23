@@ -90,7 +90,7 @@ include '../_layout.php';
 <div id="modalEntrega" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:none;align-items:center;justify-content:center;">
     <div style="background:var(--card-bg);border-radius:var(--radius);padding:1.5rem;width:100%;max-width:480px;box-shadow:var(--shadow-lg);">
         <h3 style="margin-bottom:1rem;" id="modalTitulo">Entregar Trabalho</h3>
-        <form method="post" action="../../controller/controlador.php" enctype="multipart/form-data">
+        <form method="post" action="../../controller/controlador.php" enctype="multipart/form-data"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="entregarTrabalho">
             <input type="hidden" name="idTrabalho" id="modalIdTrabalho">
             <input type="hidden" name="idTurma" id="modalIdTurma">

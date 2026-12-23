@@ -79,7 +79,7 @@ include '../_layout.php';
         <?php endif; ?>
         <?php if ($idTurma): ?>
         <div style="padding:.875rem 1.25rem;border-top:1px solid var(--border);">
-            <form method="post" action="../../controller/controlador.php" class="flex gap-2">
+            <form method="post" action="../../controller/controlador.php" class="flex gap-2"><?= csrf_campo() ?>
                 <input type="hidden" name="operacao"  value="criarPost">
                 <input type="hidden" name="idTurma"   value="<?= $idTurma ?>">
                 <input type="hidden" name="idPostPai" value="<?= $postAtual['idPost'] ?>">

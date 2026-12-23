@@ -18,7 +18,7 @@ include '../_layout.php';
         <span class="card-title"><?= $editando ? '✏️ Editar Serviço' : '➕ Novo Serviço Acadêmico' ?></span>
     </div>
     <div class="card-body">
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="<?= $editando ? 'editarServico' : 'criarServico' ?>">
             <?php if ($editando): ?>
                 <input type="hidden" name="idServico" value="<?= $servico['idServico'] ?>">

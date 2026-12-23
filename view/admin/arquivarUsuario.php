@@ -35,7 +35,7 @@ include '../_layout.php';
             </div>
         </div>
 
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao"   value="arquivarUsuario">
             <input type="hidden" name="idUsuario"  value="<?= $idUsuario ?>">
 
