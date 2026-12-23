@@ -4,7 +4,7 @@ Este é um sistema Web (PHP + MySQL + MVC) de gerenciamento acadêmico que passo
 
 ## 🚀 Novidades do Upgrade
 
-- **Segurança Reforçada:** Centralização das chaves de API (Gemini) em um arquivo `config.php` não versionado e remoção de scripts de debug inseguros do ambiente de produção.
+- **Segurança Reforçada:** Chave da API do Gemini lida de variável de ambiente (nunca no código), proteção CSRF, validação de uploads e remoção de scripts de debug inseguros.
 - **Novas Tabelas e CRUDs Completos:**
   - `Materiais Didáticos` (cadastro de apostilas, livros, vídeos, etc.)
   - `Serviços Acadêmicos` (monitoria, laboratório, biblioteca, etc.)
@@ -31,7 +31,7 @@ O sistema é construído sob um padrão **MVC Simplificado (Front Controller)**:
 - `/model/`: Funções de interação com o banco de dados e regras de negócio para cada entidade (Usuários, Turmas, Materiais, Serviços, etc).
 - `/persistencia/`: Arquivos `.sql` para criação/upgrade do esquema e arquivo de conexão `persistencia.php` (MySQLi).
 - `/view/`: Interfaces do usuário separadas por perfil (`/admin`, `/professor`, `/aluno`). Inclui o arquivo `/view/_layout.php` que monta as estruturas de topo e lateral da página.
-- `config.php`: Arquivo central de configurações do ambiente (chaves de API, banco). *Requerido, criado a partir de config.example.php*.
+- `config.php`: Configurações lidas de variáveis de ambiente (veja `.env.example`). Sem `GEMINI_API_KEY`, o sistema roda em modo sem IA.
 
 ## ⚙️ Como rodar
 
