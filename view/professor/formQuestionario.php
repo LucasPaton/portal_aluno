@@ -30,7 +30,7 @@ include '../_layout.php';
 <div class="card">
     <div class="card-header"><span class="card-title">📋 Configurações do Questionário</span></div>
     <div class="card-body">
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="criarQuestionario">
             <input type="hidden" name="idTurma"  value="<?= $idTurma ?>">
 

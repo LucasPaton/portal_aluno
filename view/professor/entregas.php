@@ -40,7 +40,7 @@ include '../_layout.php';
 <div id="modalCorrecao" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;">
     <div style="background:var(--card-bg);border-radius:var(--radius);padding:1.5rem;width:100%;max-width:480px;box-shadow:var(--shadow-lg);">
         <h3 style="margin-bottom:1rem;" id="modalNomeAluno">Corrigir entrega</h3>
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="corrigirEntrega">
             <input type="hidden" name="idTurma"  value="<?= $idTurma ?>">
             <input type="hidden" name="idEntrega" id="modalIdEntrega">

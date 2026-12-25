@@ -26,6 +26,7 @@ $questoes = listarQuestoesQuestionario($idQuiz, (bool)$quiz['embaralharQuestoes'
 
 // Se POST → salvar e finalizar
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_validar();
     foreach ($questoes as $q) {
         $alt   = filter_input(INPUT_POST, 'alt_' . $q['idQuestao'], FILTER_VALIDATE_INT);
         $texto = filter_input(INPUT_POST, 'txt_' . $q['idQuestao'], FILTER_SANITIZE_SPECIAL_CHARS);
@@ -64,7 +65,7 @@ include '../_layout.php';
     <?php endif; ?>
 </div>
 
-<form method="post" id="formQuiz" onsubmit="return confirmarEnvio()">
+<form method="post" id="formQuiz" onsubmit="return confirmarEnvio()"><?= csrf_campo() ?>
     <input type="hidden" name="operacao" value="finalizarQuiz">
 
     <?php foreach ($questoes as $idx => $q): ?>

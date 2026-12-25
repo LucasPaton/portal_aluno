@@ -84,7 +84,7 @@ include '../_layout.php';
                     </td>
                     <td>
                         <a href="formMaterial.php?id=<?= $m['idMaterial'] ?>" class="btn btn-sm btn-outline">✏️ Editar</a>
-                        <a href="../../controller/controlador.php?operacao=desativarMaterial&id=<?= $m['idMaterial'] ?>"
+                        <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=desativarMaterial&id=<?= $m['idMaterial'] ?>"
                            class="btn btn-sm btn-danger" data-confirm="Remover este material?">🗑️</a>
                     </td>
                 </tr>

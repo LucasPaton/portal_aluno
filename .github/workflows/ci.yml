@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: php -l
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: php -v
+      - name: Sintaxe de todos os arquivos PHP
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+  smoke:
+    name: Teste de fumaça (docker compose)
+    needs: lint
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Subir app + banco e esperar o healthcheck
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Login de cada perfil demo
+        run: bash scripts/smoke.sh http://localhost:8080
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs
+      - name: Derrubar
+        if: always()
+        run: docker compose down -v

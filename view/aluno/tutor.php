@@ -22,7 +22,7 @@ include '../_layout.php';
         <div>
             <h2 style="color:#fff;font-size:1.25rem;font-weight:700;margin-bottom:.25rem;">Tutor IA Personalizado</h2>
             <p style="color:rgba(255,255,255,.8);font-size:.875rem;margin:0;">
-                Desenvolvido com Google Gemini · Analisa seu desempenho e sugere rotina de estudos personalizada
+                <?= iaAtiva() ? 'Desenvolvido com Google Gemini' : '<strong>Modo sem IA</strong> (regras simples, sem chave do Gemini configurada)' ?> · Analisa seu desempenho e sugere rotina de estudos personalizada
             </p>
         </div>
     </div>
@@ -105,19 +105,21 @@ include '../_layout.php';
 </style>
 
 <script>
-const apiKey = '<?= GEMINI_API_KEY ?>';
-const chatHistory = [
-    { role: 'user', parts: [{ text: 'Você é um tutor virtual educacional amigável chamado TutorIA. Ajude o aluno com dúvidas acadêmicas, explique conteúdos de forma clara e didática. Respostas em português, máximo 200 palavras por resposta.' }] },
-    { role: 'model', parts: [{ text: 'Entendido! Estou pronto para ajudar. Pode me fazer perguntas!' }] }
-];
+const csrfToken = '<?= csrf_token() ?>';
+const chatHistory = [];
 
+// Texto sempre como textContent: respostas da IA e do aluno nunca viram HTML
 function addMsg(texto, tipo) {
     const div = document.createElement('div');
     div.className = 'msg msg-' + tipo;
-    div.innerHTML = `<div class="msg-bubble ${tipo}">${texto.replace(/\n/g,'<br>')}</div>`;
+    const bolha = document.createElement('div');
+    bolha.className = 'msg-bubble ' + tipo;
+    bolha.style.whiteSpace = 'pre-wrap';
+    bolha.textContent = texto;
+    div.appendChild(bolha);
     document.getElementById('chatMsgs').appendChild(div);
     document.getElementById('chatMsgs').scrollTop = 9999;
-    return div;
+    return bolha;
 }
 
 async function enviarChat() {
@@ -127,22 +129,19 @@ async function enviarChat() {
     input.value = '';
 
     addMsg(texto, 'user');
-    chatHistory.push({ role: 'user', parts: [{ text: texto }] });
+    chatHistory.push({ role: 'user', text: texto });
 
-    const typing = addMsg('<span class="typing"><span></span><span></span><span></span></span>', 'bot');
+    const bolha = addMsg('Digitando...', 'bot');
 
     try {
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: chatHistory })
-        });
+        const corpo = new URLSearchParams({ operacao: 'chat', csrf: csrfToken, historico: JSON.stringify(chatHistory) });
+        const resp = await fetch('../../controller/iaAluno.php', { method: 'POST', body: corpo });
         const data = await resp.json();
-        const resposta = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Desculpe, não consegui processar sua pergunta.';
-        chatHistory.push({ role: 'model', parts: [{ text: resposta }] });
-        typing.querySelector('.msg-bubble').innerHTML = resposta.replace(/\n/g,'<br>');
+        const resposta = data.resposta || 'Desculpe, não consegui processar sua pergunta.';
+        chatHistory.push({ role: 'model', text: resposta });
+        bolha.textContent = resposta;
     } catch(e) {
-        typing.querySelector('.msg-bubble').innerHTML = '❌ Erro ao conectar com a IA. Tente novamente.';
+        bolha.textContent = 'Erro ao conectar com o tutor. Tente novamente.';
     }
     document.getElementById('chatMsgs').scrollTop = 9999;
 }
@@ -156,7 +155,7 @@ async function analisarDesempenho() {
     document.getElementById('analiseResultado').style.display = 'block';
 
     try {
-        const resp = await fetch(`../../controller/iaAluno.php?operacao=analisarDesempenho&idAluno=<?= $idAluno ?>&idTurma=${idTurma}`);
+        const resp = await fetch(`../../controller/iaAluno.php?operacao=analisarDesempenho&idTurma=${idTurma}`);
         const data = await resp.json();
         document.getElementById('analiseTexto').textContent = data.analise || 'Sem dados suficientes para análise.';
     } catch(e) {
@@ -170,7 +169,7 @@ async function gerarRotina() {
     document.getElementById('rotinaResultado').style.display = 'block';
 
     try {
-        const resp = await fetch(`../../controller/iaAluno.php?operacao=gerarRotina&idAluno=<?= $idAluno ?>`);
+        const resp = await fetch(`../../controller/iaAluno.php?operacao=gerarRotina`);
         const data = await resp.json();
         document.getElementById('rotinaTexto').textContent = data.rotina || 'Sem dados suficientes para gerar rotina.';
     } catch(e) {

@@ -2,6 +2,7 @@
 -- UPGRADE: Novas tabelas para atender requisitos do documento
 -- Execute no phpMyAdmin com PortalAlunoBD selecionado
 -- ============================================================
+SET NAMES utf8mb4;
 USE PortalAlunoBD;
 
 -- ------------------------------------------------------------

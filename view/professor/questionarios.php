@@ -22,7 +22,7 @@ include '../_layout.php';
             <option value="">Todas as turmas</option>
             <?php foreach ($turmas as $t): ?>
                 <option value="<?= $t['idTurma'] ?>" <?= $idTurma == $t['idTurma'] ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= $t['codigo'] ?>
+                    <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= htmlspecialchars($t['codigo']) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -59,7 +59,7 @@ include '../_layout.php';
             <a href="questionario.php?id=<?= $q['idQuestionario'] ?>" class="btn btn-sm btn-outline">✏️ Editar</a>
             <a href="estatQuestionario.php?id=<?= $q['idQuestionario'] ?>" class="btn btn-sm btn-info">📊 Stats</a>
             <?php if (!$q['publicado']): ?>
-                <a href="../../controller/controlador.php?operacao=publicarQuestionario&id=<?= $q['idQuestionario'] ?>&idTurma=<?= $idTurma ?>"
+                <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=publicarQuestionario&id=<?= $q['idQuestionario'] ?>&idTurma=<?= $idTurma ?>"
                    class="btn btn-sm btn-success"
                    onclick="return confirm('Publicar este questionário para os alunos?')">✅ Publicar</a>
             <?php endif; ?>

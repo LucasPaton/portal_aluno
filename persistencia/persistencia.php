@@ -18,16 +18,10 @@ function conectarSGBD($host = DB_HOST, $login = DB_USER, $senha = DB_PASS, $banc
     }
     $conexaoGlobal = new mysqli($host, $login, $senha, $banco);
     if ($conexaoGlobal->connect_error) {
-        // Mostrar erro detalhado para facilitar diagnóstico no desenvolvimento
-        $msg = "Falha na conexão com o banco de dados.<br>"
-             . "Host: $host | Usuário: $login | Banco: $banco<br>"
-             . "Erro MySQL: " . $conexaoGlobal->connect_error . "<br><br>"
-             . "<b>Verifique:</b><ul>"
-             . "<li>O XAMPP está rodando com MySQL ativo?</li>"
-             . "<li>O banco <b>PortalAlunoBD</b> foi criado?</li>"
-             . "<li>Senha correta em <b>persistencia/conexao.php</b> (XAMPP = vazia)</li>"
-             . "</ul>";
-        die($msg);
+        // Detalhes vão para o log do servidor, nunca para a tela
+        error_log("Falha na conexão MySQL ($host/$banco): " . $conexaoGlobal->connect_error);
+        http_response_code(503);
+        die("Falha na conexão com o banco de dados. Verifique as variáveis DB_* (veja .env.example).");
     }
     $conexaoGlobal->set_charset(DB_CHARSET);
     return $conexaoGlobal;

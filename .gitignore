@@ -13,7 +13,7 @@ verificar_senha.php
 extract_docx.php
 
 # ConfiguraÃ§Ã£o local (contÃ©m credenciais)
-config.php
+
 config.local.php
 
 # Uploads de usuÃ¡rios
@@ -36,3 +36,4 @@ desktop.ini
 # DiretÃ³rio criado incorretamente
 
 
+.env

@@ -41,7 +41,7 @@ include '../_layout.php';
       <span class="card-title"><?=$editCurso ? '✏️ Editar Curso' : '➕ Novo Curso'?></span>
     </div>
     <div class="card-body">
-      <form method="post" action="../../controller/controlador.php">
+      <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
         <input type="hidden" name="operacao" value="<?=$editCurso?'editarCurso':'criarCurso'?>">
         <?php if($editCurso): ?>
           <input type="hidden" name="idCurso" value="<?=$editCurso['idCurso']?>">
@@ -126,7 +126,7 @@ $disciplinas   = listarDisciplinas($idCursoFiltro ?: null);
       <span class="card-title"><?=$editDisc ? '✏️ Editar Disciplina' : '➕ Nova Disciplina'?></span>
     </div>
     <div class="card-body">
-      <form method="post" action="../../controller/controlador.php">
+      <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
         <input type="hidden" name="operacao" value="<?=$editDisc?'editarDisciplina':'criarDisciplina'?>">
         <?php if($editDisc): ?>
           <input type="hidden" name="idDisciplina" value="<?=$editDisc['idDisciplina']?>">

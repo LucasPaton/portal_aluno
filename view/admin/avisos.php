@@ -16,7 +16,7 @@ include '../_layout.php';
     <div class="card">
         <div class="card-header"><span class="card-title">📢 Publicar Aviso Geral</span></div>
         <div class="card-body">
-            <form method="post" action="../../controller/controlador.php">
+            <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
                 <input type="hidden" name="operacao" value="criarPost">
                 <input type="hidden" name="tipo" value="aviso">
                 <!-- idTurma NULL = aviso geral -->

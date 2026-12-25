@@ -75,7 +75,7 @@ include '../_layout.php';
             <?php endif; ?>
             <div class="flex gap-2 mt-3">
                 <a href="formServico.php?id=<?= $s['idServico'] ?>" class="btn btn-sm btn-outline">✏️ Editar</a>
-                <a href="../../controller/controlador.php?operacao=desativarServico&id=<?= $s['idServico'] ?>"
+                <a href="../../controller/controlador.php?csrf=<?= csrf_token() ?>&operacao=desativarServico&id=<?= $s['idServico'] ?>"
                    class="btn btn-sm btn-danger" data-confirm="Remover este serviço?">🗑️</a>
             </div>
         </div>

@@ -5,9 +5,7 @@
 // ============================================================
 
 // Iniciar sessão ANTES de qualquer output ou include
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/csrf.php';
 
 require_once __DIR__ . '/../model/usuarios.php';
 require_once __DIR__ . '/../model/turmas.php';
@@ -38,6 +36,30 @@ if (!in_array($operacao, $operacoesPublicas) && $operacao !== 'logout') {
     }
 }
 
+// Toda operação que altera dados exige o token CSRF da sessão
+if ($operacao !== '' && $operacao !== 'logout') {
+    csrf_validar();
+}
+
+// Perfis autorizados por operação (operações fora da lista: qualquer usuário logado)
+$perfisPorOperacao = [
+    'admin' => ['criarUsuario','atualizarUsuario','desativarUsuario','criarCurso','editarCurso',
+                'criarDisciplina','editarDisciplina','criarTurma','matricularAluno','removerMatricula',
+                'promoverAluno','arquivarUsuario','reativarUsuario','purgarExpirados','criarMaterial',
+                'editarMaterial','desativarMaterial','criarServico','editarServico','desativarServico',
+                'responderMensagem'],
+    'professor' => ['registrarAula','registrarFrequencias','lancarNota','criarQuestionario','adicionarQuestao',
+                    'publicarQuestionario','gerarIAQuestionario','criarTrabalho','corrigirEntrega'],
+    'aluno' => ['entregarTrabalho'],
+];
+foreach ($perfisPorOperacao as $perfilExigido => $ops) {
+    $permitidos = $perfilExigido === 'professor' ? ['professor', 'admin'] : [$perfilExigido];
+    if (in_array($operacao, $ops, true) && !in_array($_SESSION['tipo'] ?? '', $permitidos, true)) {
+        header("Location: ../view/acessoNegado.php");
+        exit;
+    }
+}
+
 // ============================================================
 // LOGIN / LOGOUT
 // ============================================================
@@ -50,6 +72,7 @@ if ($operacao === 'login') {
         header("Location: ../view/formlogin.php?erro=E-mail ou senha inválidos.");
         exit;
     }
+    session_regenerate_id(true); // evita fixação de sessão
     $_SESSION['idUsuario'] = $resultado['idUsuario'];
     $_SESSION['nome']      = $resultado['nome'];
     $_SESSION['tipo']      = $resultado['tipo'];
@@ -416,13 +439,31 @@ if ($operacao === 'entregarTrabalho') {
     $nomeArquivo = '';
     $caminhoArquivo = '';
     if (isset($_FILES['arquivo']) && $_FILES['arquivo']['error'] === UPLOAD_ERR_OK) {
+        // Extensão e tipo real (conteúdo) precisam bater com a lista; limite de 10 MB
         $ext = strtolower(pathinfo($_FILES['arquivo']['name'], PATHINFO_EXTENSION));
-        $permitidos = ['pdf','doc','docx','zip','rar','txt','png','jpg'];
-        if (in_array($ext, $permitidos)) {
-            $nomeArquivo = basename($_FILES['arquivo']['name']);
-            $nomeUnico   = uniqid('trab_') . ".$ext";
-            $destino     = __DIR__ . '/../uploads/trabalhos/' . $nomeUnico;
-            move_uploaded_file($_FILES['arquivo']['tmp_name'], $destino);
+        $permitidos = [
+            'pdf'  => ['application/pdf'],
+            'doc'  => ['application/msword', 'application/CDFV2'],
+            'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
+            'zip'  => ['application/zip'],
+            'rar'  => ['application/x-rar', 'application/vnd.rar', 'application/x-rar-compressed'],
+            'txt'  => ['text/plain'],
+            'png'  => ['image/png'],
+            'jpg'  => ['image/jpeg'],
+        ];
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['arquivo']['tmp_name']);
+        if (!isset($permitidos[$ext]) || !in_array($mime, $permitidos[$ext], true)) {
+            header("Location: ../view/aluno/trabalhos.php?msg=" . urlencode('Arquivo recusado: tipo não permitido.'));
+            exit;
+        }
+        if ($_FILES['arquivo']['size'] > 10 * 1024 * 1024) {
+            header("Location: ../view/aluno/trabalhos.php?msg=" . urlencode('Arquivo recusado: limite de 10 MB.'));
+            exit;
+        }
+        $nomeArquivo = basename($_FILES['arquivo']['name']);
+        $nomeUnico   = bin2hex(random_bytes(16)) . ".$ext";
+        $destino     = __DIR__ . '/../uploads/trabalhos/' . $nomeUnico;
+        if (move_uploaded_file($_FILES['arquivo']['tmp_name'], $destino)) {
             $caminhoArquivo = 'uploads/trabalhos/' . $nomeUnico;
         }
     }

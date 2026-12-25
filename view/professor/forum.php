@@ -27,7 +27,7 @@ include '../_layout.php';
                 <option value="">Selecione uma turma</option>
                 <?php foreach ($turmas as $t): ?>
                     <option value="<?= $t['idTurma'] ?>" <?= $idTurma == $t['idTurma'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= $t['codigo'] ?>
+                        <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= htmlspecialchars($t['codigo']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -45,7 +45,7 @@ include '../_layout.php';
 <div id="formNovoPost" style="display:none;" class="card mb-4">
     <div class="card-header"><span class="card-title">✍️ Criar Post</span></div>
     <div class="card-body">
-        <form method="post" action="../../controller/controlador.php">
+        <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
             <input type="hidden" name="operacao" value="criarPost">
             <input type="hidden" name="idTurma" value="<?= $idTurma ?>">
             <div class="form-row">
@@ -132,7 +132,7 @@ include '../_layout.php';
         <?php endif; ?>
         <!-- RESPONDER -->
         <div style="padding:.875rem 1.25rem;border-top:1px solid var(--border);">
-            <form method="post" action="../../controller/controlador.php" class="flex gap-2">
+            <form method="post" action="../../controller/controlador.php" class="flex gap-2"><?= csrf_campo() ?>
                 <input type="hidden" name="operacao" value="criarPost">
                 <input type="hidden" name="idTurma" value="<?= $idTurma ?>">
                 <input type="hidden" name="idPostPai" value="<?= $postAtual['idPost'] ?>">

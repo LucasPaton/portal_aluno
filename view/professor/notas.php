@@ -25,7 +25,7 @@ include '../_layout.php';
                 <option value="">Selecione uma turma</option>
                 <?php foreach ($turmas as $t): ?>
                     <option value="<?= $t['idTurma'] ?>" <?= $idTurma == $t['idTurma'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= $t['codigo'] ?>
+                        <?= htmlspecialchars($t['nomeDisciplina']) ?> — <?= htmlspecialchars($t['codigo']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
@@ -40,7 +40,7 @@ include '../_layout.php';
     <div class="card">
         <div class="card-header"><span class="card-title">➕ Lançar Nova Nota</span></div>
         <div class="card-body">
-            <form method="post" action="../../controller/controlador.php">
+            <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
                 <input type="hidden" name="operacao" value="lancarNota">
                 <input type="hidden" name="idTurma"  value="<?= $idTurma ?>">
                 <div class="form-group">

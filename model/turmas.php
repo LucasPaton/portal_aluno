@@ -325,7 +325,7 @@ function listarTurmasAlunoV2($idAluno) {
                  JOIN Aulas a ON f.idAula = a.idAula
                  WHERE f.idAluno = ? AND f.idTurma = t.idTurma AND f.presente = 0) as totalFaltas,
                 (SELECT COUNT(*) FROM Aulas a2 WHERE a2.idTurma = t.idTurma) as totalAulas,
-                d.nome as nomeDisciplina,
+                d.nome as nomeDisciplina, d.codigo as codigoDisciplina,
                 d.cargaHoraria as cargaHoraria
          FROM Matriculas m
          JOIN Turmas t ON m.idTurma = t.idTurma
@@ -354,11 +354,12 @@ function listarTurmasProfessorV2($idProfessor, $ano = null) {
     }
     $res = consultarSQL(
         "SELECT t.*, tm.modulo, tm.turno,
-                c.nome as nomeCurso, c.codigo as codigoCurso,
+                c.nome as nomeCurso, c.codigo as codigoCurso, d.nome as nomeDisciplina,
                 (SELECT COUNT(*) FROM Matriculas m WHERE m.idTurma = t.idTurma AND m.status='ativa') as totalAlunos
          FROM Turmas t
          LEFT JOIN TurmaMetadata tm ON tm.idTurma = t.idTurma
          LEFT JOIN Cursos c ON c.idCurso = tm.idCurso
+         LEFT JOIN Disciplinas d ON d.idDisciplina = t.idDisciplina
          $where
          ORDER BY t.ano DESC, t.codigo",
         $tipos, $params

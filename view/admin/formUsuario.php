@@ -43,7 +43,7 @@ include '../_layout.php';
     </span>
   </div>
   <div class="card-body">
-    <form method="post" action="../../controller/controlador.php">
+    <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
       <input type="hidden" name="operacao" value="<?=$isNovo?'criarUsuario':'atualizarUsuario'?>">
       <input type="hidden" name="tipo"     value="<?=$tipo?>">
       <?php if($idEdit): ?>

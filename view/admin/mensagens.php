@@ -129,7 +129,7 @@ include '../_layout.php';
             </div>
 
             <div id="areaResposta">
-                <form method="post" action="../../controller/controlador.php">
+                <form method="post" action="../../controller/controlador.php"><?= csrf_campo() ?>
                     <input type="hidden" name="operacao" value="responderMensagem">
                     <input type="hidden" name="idMensagem" id="modIdMensagem">
                     <div class="form-group">
